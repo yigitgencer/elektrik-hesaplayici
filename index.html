@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Elektrik Hesapla" />
+  <title>Elektrik Maliyet Hesaplayıcı</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310b981'/%3E%3Cpath d='M36 10L16 36h14l-2 18 20-26H34l2-18z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1>Elektrik Hesaplayıcı</h1>
+          <p class="subtitle">Cihaz tüketim ve masraf hesabı</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Tema değiştir" title="Tema değiştir">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main class="main-grid">
+      <!-- Sonuç Özeti (Mobilde üstte hemen görünsün) -->
+      <section class="card result-card" aria-live="polite">
+        <div class="result-top">
+          <span class="result-label">Hesaplanan Masraf</span>
+          <span class="kwh-badge" id="kwhOutput">0,00 kWh</span>
+        </div>
+        <div class="result-price" id="costOutput">0,00 ₺</div>
+        <p class="result-formula" id="formulaOutput">0 W × 0 saat ÷ 1000 × 0,00 ₺</p>
+
+        <div class="projection-grid">
+          <div class="projection-item">
+            <span class="proj-label">30 Gün (Aylık)</span>
+            <strong class="proj-value" id="monthlyOutput">0,00 ₺</strong>
+          </div>
+          <div class="projection-item">
+            <span class="proj-label">365 Gün (Yıllık)</span>
+            <strong class="proj-value" id="yearlyOutput">0,00 ₺</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Giriş Formu -->
+      <section class="card form-card">
+        <form id="calcForm" novalidate>
+          <!-- Elektrik Fiyatı -->
+          <div class="field">
+            <div class="field-header">
+              <label for="priceInput">Elektrik Birim Fiyatı</label>
+              <span class="field-hint">Faturanızdaki kWh ücreti</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                id="priceInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="Örn: 2,59"
+                autocomplete="off"
+                value="2,59"
+              />
+              <span class="unit">₺ / kWh</span>
+            </div>
+          </div>
+
+          <!-- Cihaz Gücü (Watt) -->
+          <div class="field">
+            <div class="field-header">
+              <label for="wattInput">Cihazın Harcadığı Güç</label>
+              <span class="field-hint">Etiketindeki Watt değeri</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                id="wattInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="Örn: 1500"
+                autocomplete="off"
+                value="1500"
+              />
+              <span class="unit">Watt (W)</span>
+            </div>
+            <div class="chips" role="group" aria-label="Hazır cihaz güçleri">
+              <button type="button" class="chip" data-watt="10" data-name="LED Ampul">Ampul 10W</button>
+              <button type="button" class="chip" data-watt="120" data-name="Televizyon">TV 120W</button>
+              <button type="button" class="chip" data-watt="350" data-name="Bilgisayar">PC 350W</button>
+              <button type="button" class="chip" data-watt="1500" data-name="Klima">Klima 1500W</button>
+              <button type="button" class="chip" data-watt="2000" data-name="Isıtıcı / Fırın">Isıtıcı 2000W</button>
+            </div>
+          </div>
+
+          <!-- Kullanım Süresi (Saat) -->
+          <div class="field">
+            <div class="field-header">
+              <label for="hoursInput">Kullanım Süresi</label>
+              <span class="field-hint">Ondalıklı yazabilirsiniz (0,5 = 30 dk)</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                id="hoursInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="Örn: 4"
+                autocomplete="off"
+                value="4"
+              />
+              <span class="unit">Saat</span>
+            </div>
+            <div class="chips" role="group" aria-label="Hazır kullanım süreleri">
+              <button type="button" class="chip" data-hours="0.5">30 dk</button>
+              <button type="button" class="chip" data-hours="1">1 saat</button>
+              <button type="button" class="chip" data-hours="4">4 saat</button>
+              <button type="button" class="chip" data-hours="8">8 saat</button>
+              <button type="button" class="chip" data-hours="24">24 saat</button>
+            </div>
+          </div>
+
+          <!-- Opsiyonel Cihaz Adı + Listeye Ekle -->
+          <div class="field-row">
+            <div class="input-wrap flex-1">
+              <input
+                id="deviceNameInput"
+                type="text"
+                placeholder="Cihaz adı (opsiyonel, örn: Salon Kliması)"
+                maxlength="40"
+              />
+            </div>
+            <button type="submit" class="btn-primary">
+              + Listeye Ekle
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Eklenen Cihazlar Listesi -->
+      <section class="card list-card" id="listSection">
+        <div class="list-header">
+          <div>
+            <h2>Cihaz Listesi</h2>
+            <p class="list-sub" id="listCount">Henüz cihaz eklenmedi</p>
+          </div>
+          <button type="button" id="clearListBtn" class="btn-ghost" hidden>Temizle</button>
+        </div>
+
+        <ul class="device-list" id="deviceList"></ul>
+
+        <div class="list-total" id="listTotalBox" hidden>
+          <div>
+            <span class="total-label">Listedeki Toplam Tüketim</span>
+            <div class="total-kwh" id="listTotalKwh">0,00 kWh</div>
+          </div>
+          <div class="total-right">
+            <span class="total-label">Toplam Masraf</span>
+            <div class="total-price" id="listTotalPrice">0,00 ₺</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Formül: <code>(Watt × Saat ÷ 1000) × Birim Fiyat</code></p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
